@@ -11,7 +11,7 @@ class AppDatabase {
     final root = await getDatabasesPath();
     _database = await openDatabase(
       p.join(root, 'mediakit.db'),
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''CREATE TABLE projects (
@@ -38,6 +38,12 @@ class AppDatabase {
           createdAt TEXT NOT NULL,
           updatedAt TEXT NOT NULL
         )''');
+        await db.execute('ALTER TABLE projects ADD COLUMN deliveryDate TEXT');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE projects ADD COLUMN deliveryDate TEXT');
+        }
       },
     );
     return _database!;

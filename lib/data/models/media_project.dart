@@ -5,6 +5,7 @@ class MediaProject {
     required this.description,
     required this.projectType,
     this.coverImagePath,
+    this.deliveryDate,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -14,6 +15,7 @@ class MediaProject {
   final String description;
   final String projectType;
   final String? coverImagePath;
+  final DateTime? deliveryDate;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -23,6 +25,7 @@ class MediaProject {
     'description': description,
     'projectType': projectType,
     'coverImagePath': coverImagePath,
+    'deliveryDate': deliveryDate?.toIso8601String(),
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
   };
@@ -33,6 +36,9 @@ class MediaProject {
     description: (map['description'] as String?) ?? '',
     projectType: map['projectType'] as String,
     coverImagePath: map['coverImagePath'] as String?,
+    deliveryDate: map['deliveryDate'] == null
+        ? null
+        : DateTime.parse(map['deliveryDate'] as String),
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
   );

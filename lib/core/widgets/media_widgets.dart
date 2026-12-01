@@ -191,6 +191,11 @@ class MediaBottomNavigation extends StatelessWidget {
         selectedIcon: Icon(Icons.layers),
         label: 'RECURSOS',
       ),
+      NavigationDestination(
+        icon: Icon(Icons.calendar_month_outlined),
+        selectedIcon: Icon(Icons.calendar_month),
+        label: 'ENTREGAS',
+      ),
     ],
   );
 }

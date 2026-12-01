@@ -37,6 +37,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   late final TextEditingController _description;
   late String _type;
   String? _cover;
+  DateTime? _deliveryDate;
   PlatformFile? _newCover;
   bool _saving = false;
   final _files = LocalFileStore();
@@ -50,6 +51,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     );
     _type = widget.project?.projectType ?? projectTypes.first;
     _cover = widget.project?.coverImagePath;
+    _deliveryDate = widget.project?.deliveryDate;
   }
 
   @override
@@ -97,6 +99,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
         description: _description.text.trim(),
         projectType: _type,
         coverImagePath: coverPath,
+        deliveryDate: _deliveryDate,
         createdAt: widget.project?.createdAt ?? now,
         updatedAt: now,
       );
@@ -148,6 +151,30 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                   : 'Editar proyecto',
               description: 'Define los parámetros básicos para organizar tus archivos y activos visuales.',
             ),
+            const SizedBox(height: 20),
+            const SectionLabel('Fecha de entrega'),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final now = DateTime.now();
+                final selected = await showDatePicker(
+                  context: context,
+                  initialDate: _deliveryDate ?? now,
+                  firstDate: DateTime(now.year - 5),
+                  lastDate: DateTime(now.year + 10),
+                );
+                if (selected != null) setState(() => _deliveryDate = selected);
+              },
+              icon: const Icon(Icons.calendar_month),
+              label: Text(_deliveryDate == null
+                  ? 'SELECCIONAR FECHA'
+                  : '${_deliveryDate!.day.toString().padLeft(2, '0')}/${_deliveryDate!.month.toString().padLeft(2, '0')}/${_deliveryDate!.year}'),
+            ),
+            if (_deliveryDate != null)
+              TextButton(
+                onPressed: () => setState(() => _deliveryDate = null),
+                child: const Text('QUITAR FECHA'),
+              ),
             const SizedBox(height: 25),
             const SectionLabel('Nombre del proyecto', trailing: 'OBLIGATORIO'),
             const SizedBox(height: 8),

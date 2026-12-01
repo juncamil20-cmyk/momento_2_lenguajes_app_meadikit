@@ -8,6 +8,7 @@ import '../../../data/repositories/media_repository.dart';
 import '../../projects/screens/project_detail_screen.dart';
 import '../../projects/screens/project_form_screen.dart';
 import '../../resources/screens/resource_detail_screen.dart';
+import '../../calendar/screens/delivery_calendar_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({
@@ -115,6 +116,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) => _loading
       ? const Center(child: CircularProgressIndicator(color: AppColors.orange))
+      : widget.section == 3
+      ? DeliveryCalendarScreen(onSectionSelected: widget.onSectionSelected)
       : RefreshIndicator(
           onRefresh: _load,
           color: AppColors.orange,
@@ -303,7 +306,7 @@ class _BrandHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              ['INICIO / MI BIBLIOTECA', 'PROYECTOS', 'RECURSOS'][section],
+              ['INICIO / MI BIBLIOTECA', 'PROYECTOS', 'RECURSOS', 'ENTREGAS'][section],
               style: const TextStyle(
                 color: AppColors.orange,
                 fontSize: 9,
