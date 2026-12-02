@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -289,47 +290,80 @@ class _BrandHeader extends StatelessWidget {
       children: [
         Image.asset(
           'assets/logo_camilus.png.png',
-          width: 36,
-          height: 38,
+          width: 34,
+          height: 36,
           fit: BoxFit.contain,
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 4),
         Text(
           'MEDIAKIT',
           style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: 30),
+              ?.copyWith(fontSize: 29),
         ),
-        const SizedBox(width: 9),
-        const Icon(Icons.bolt, color: AppColors.orange, size: 23),
-        const Spacer(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              ['INICIO / MI BIBLIOTECA', 'PROYECTOS', 'RECURSOS', 'ENTREGAS'][section],
-              style: const TextStyle(
-                color: AppColors.orange,
-                fontSize: 9,
-                letterSpacing: .8,
-                fontWeight: FontWeight.w700,
+        const SizedBox(width: 4),
+        const Icon(Icons.bolt, color: AppColors.orange, size: 21),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  [
+                    'INICIO / MI BIBLIOTECA',
+                    'ARCHIVO / PROYECTOS',
+                    'ARCHIVO / RECURSOS',
+                    'PLANIFICACION / ENTREGAS',
+                  ][section],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.orange,
+                    fontSize: 9,
+                    letterSpacing: .6,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Text(
+                  '[V1.0 · CROSSMEDIA]',
+                  style: TextStyle(
+                    fontSize: 7,
+                    color: AppColors.muted,
+                    letterSpacing: .4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        PopupMenuButton<String>(
+          tooltip: 'Cuenta',
+          padding: EdgeInsets.zero,
+          child: Image.asset(
+            'assets/logo_mediakit.png.png',
+            width: 32,
+            height: 32,
+            fit: BoxFit.contain,
+          ),
+          onSelected: (value) async {
+            if (value == 'sign_out') await FirebaseAuth.instance.signOut();
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem<String>(
+              enabled: false,
+              child: Text(
+                FirebaseAuth.instance.currentUser?.email ?? 'Cuenta',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Text(
-              '[V1.0 · CROSSMEDIA]',
-              style: TextStyle(
-                fontSize: 8,
-                color: AppColors.muted,
-                letterSpacing: .8,
-              ),
+            const PopupMenuItem<String>(
+              value: 'sign_out',
+              child: Text('Cerrar sesión'),
             ),
           ],
-        ),
-        const SizedBox(width: 9),
-        Image.asset(
-          'assets/logo_mediakit.png.png',
-          width: 32,
-          height: 32,
-          fit: BoxFit.contain,
         ),
       ],
     ),

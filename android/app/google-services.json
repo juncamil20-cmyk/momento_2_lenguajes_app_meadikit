@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "660686633277",
+    "project_id": "mediakit-411ac",
+    "storage_bucket": "mediakit-411ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660686633277:android:68f82d5612cdc4546f6d54",
+        "android_client_info": {
+          "package_name": "com.example.momento_2_lenguajes_app_meadikit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBU9vAtdN-1NVF9Ob8SUoYtPpQ5OwHaqQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

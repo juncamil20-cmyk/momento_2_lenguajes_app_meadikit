@@ -1,8 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/widgets/media_widgets.dart';
 import '../features/library/screens/library_screen.dart';
+import '../features/auth/screens/auth_screen.dart';
 
 class MediaKitApp extends StatelessWidget {
   const MediaKitApp({super.key});
@@ -11,7 +13,22 @@ class MediaKitApp extends StatelessWidget {
     title: 'MediaKit · Biblioteca de recursos creativos',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.dark,
-    home: const MediaKitShell(),
+    home: const _AuthenticationGate(),
+  );
+}
+
+class _AuthenticationGate extends StatelessWidget {
+  const _AuthenticationGate();
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<User?>(
+    stream: FirebaseAuth.instance.authStateChanges(),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      return snapshot.data == null ? const AuthScreen() : const MediaKitShell();
+    },
   );
 }
 
