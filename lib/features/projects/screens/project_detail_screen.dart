@@ -6,9 +6,11 @@ import '../../../data/models/media_project.dart';
 import '../../../data/models/media_resource.dart';
 import '../../../data/repositories/media_repository.dart';
 import '../../../services/local_file_store.dart';
+import '../../../services/google_drive_service.dart';
 import '../../resources/screens/resource_detail_screen.dart';
 import '../../resources/screens/resource_form_screen.dart';
 import 'project_form_screen.dart';
+import 'project_drive_upload_screen.dart';
 
 class ProjectDetailScreen extends StatefulWidget {
   const ProjectDetailScreen({
@@ -103,6 +105,50 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       ),
     );
     _load();
+  }
+
+  Future<void> _manageDriveFolder() async {
+    final project = _project;
+    if (project == null) return;
+    final uploaded = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ProjectDriveUploadScreen(project: project, resources: _resources),
+      ),
+    );
+    if (uploaded == true) {
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Proyecto actualizado en Google Drive.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _createDriveFolderOnly() async {
+    final project = _project;
+    if (project == null) return;
+    try {
+      await GoogleDriveService.instance.syncProjectFolder(project);
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Carpeta del proyecto lista en Google Drive.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo crear la carpeta: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _deleteProject() async {
@@ -251,6 +297,29 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 12),
+                          if (_resources.isEmpty)
+                            OutlinedButton.icon(
+                              onPressed: _createDriveFolderOnly,
+                              icon: const Icon(
+                                Icons.create_new_folder_outlined,
+                              ),
+                              label: Text(
+                                project.driveFolderId == null
+                                    ? 'CREAR CARPETA EN GOOGLE DRIVE'
+                                    : 'ACTUALIZAR CARPETA EN GOOGLE DRIVE',
+                              ),
+                            )
+                          else
+                            ElevatedButton.icon(
+                              onPressed: _manageDriveFolder,
+                              icon: const Icon(Icons.cloud_upload_outlined),
+                              label: Text(
+                                project.driveFolderId == null
+                                    ? 'CREAR CARPETA Y ELEGIR RECURSOS'
+                                    : 'ELEGIR RECURSOS PARA DRIVE',
+                              ),
+                            ),
                           const SizedBox(height: 18),
                           TextField(
                             onChanged: (value) =>

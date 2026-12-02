@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/widgets/media_widgets.dart';
@@ -12,6 +13,9 @@ class MediaKitApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'MediaKit · Biblioteca de recursos creativos',
     debugShowCheckedModeBanner: false,
+    locale: const Locale('es', 'ES'),
+    supportedLocales: const [Locale('es', 'ES')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AppTheme.dark,
     home: const _AuthenticationGate(),
   );

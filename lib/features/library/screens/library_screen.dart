@@ -129,7 +129,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               if (widget.section == 0) ...[
                 const SizedBox(height: 21),
                 const PageHeading(
-                  kicker: 'Módulo: archivo general · V1.0',
+                  kicker: 'Módulo: archivo general · V2.0',
                   title: 'Mi biblioteca',
                   description: 'Organiza, clasifica y gestiona tus recursos visuales y editoriales de proyectos Crossmedia.',
                 ),
@@ -326,7 +326,7 @@ class _BrandHeader extends StatelessWidget {
                   ),
                 ),
                 const Text(
-                  '[V1.0 · CROSSMEDIA]',
+                  'V2.0 - CROSSMEDIA',
                   style: TextStyle(
                     fontSize: 7,
                     color: AppColors.muted,

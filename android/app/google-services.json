@@ -12,7 +12,20 @@
           "package_name": "com.example.momento_2_lenguajes_app_meadikit"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "660686633277-i7ce2mn2l6vj53b47k90fho4bdpesamo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.momento_2_lenguajes_app_meadikit",
+            "certificate_hash": "d0552eb8adb2d6358d53e9c8c6a506b6f9a7fcf1"
+          }
+        },
+        {
+          "client_id": "660686633277-h78ufajapco7bd7q8jcea38onkaq25br.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBU9vAtdN-1NVF9Ob8SUoYtPpQ5OwHaqQk"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "660686633277-h78ufajapco7bd7q8jcea38onkaq25br.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

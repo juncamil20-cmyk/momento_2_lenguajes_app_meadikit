@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import '../../../data/models/media_project.dart';
 import '../../../data/models/media_resource.dart';
 import '../../../data/repositories/media_repository.dart';
 import '../../../services/local_file_store.dart';
+import '../../../services/google_drive_service.dart';
 import 'resource_form_screen.dart';
 
 class ResourceDetailScreen extends StatefulWidget {
@@ -24,6 +26,7 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
   MediaResource? _resource;
   MediaProject? _project;
   bool _loading = true;
+  bool _uploadingDrive = false;
 
   @override
   void initState() {
@@ -107,6 +110,62 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
           const SnackBar(content: Text('No se pudo eliminar el recurso.')),
         );
       }
+    }
+  }
+
+  Future<void> _uploadToDrive() async {
+    final resource = _resource;
+    final project = _project;
+    if (resource == null || project == null || _uploadingDrive) return;
+    setState(() => _uploadingDrive = true);
+    try {
+      final result = await GoogleDriveService.instance.uploadResource(
+        resource: resource,
+        project: project,
+      );
+      final updated = MediaResource(
+        id: resource.id,
+        projectId: resource.projectId,
+        name: resource.name,
+        description: resource.description,
+        category: resource.category,
+        originalFileName: resource.originalFileName,
+        fileExtension: resource.fileExtension,
+        localFilePath: resource.localFilePath,
+        fileSize: resource.fileSize,
+        imageWidth: resource.imageWidth,
+        imageHeight: resource.imageHeight,
+        driveFileId: result.fileId,
+        driveWebViewLink: result.webViewLink,
+        driveUploadedAt: DateTime.now(),
+        createdAt: resource.createdAt,
+        updatedAt: DateTime.now(),
+      );
+      await MediaRepository.instance.updateResource(updated);
+      if (!mounted) return;
+      setState(() => _resource = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El archivo quedó guardado en Google Drive.'),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo subir el archivo: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingDrive = false);
+    }
+  }
+
+  Future<void> _copyDriveLink(String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enlace de Drive copiado.')));
     }
   }
 
@@ -262,6 +321,45 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
                   value: _date(resource.createdAt),
                   icon: Icons.schedule,
                 ),
+                const SizedBox(height: 9),
+                _InfoTile(
+                  label: 'ESTADO EN GOOGLE DRIVE',
+                  value: resource.driveUploadedAt == null
+                      ? 'Solo disponible en este dispositivo'
+                      : 'Subido el ${_date(resource.driveUploadedAt!)}',
+                  icon: resource.driveUploadedAt == null
+                      ? Icons.cloud_off_outlined
+                      : Icons.cloud_done_outlined,
+                ),
+                const SizedBox(height: 9),
+                ElevatedButton.icon(
+                  onPressed: _uploadingDrive ? null : _uploadToDrive,
+                  icon: _uploadingDrive
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.background,
+                          ),
+                        )
+                      : const Icon(Icons.cloud_upload_outlined),
+                  label: Text(
+                    _uploadingDrive
+                        ? 'SUBIENDO A DRIVE...'
+                        : resource.driveFileId == null
+                        ? 'SUBIR A GOOGLE DRIVE'
+                        : 'ACTUALIZAR ARCHIVO EN DRIVE',
+                  ),
+                ),
+                if (resource.driveWebViewLink != null) ...[
+                  const SizedBox(height: 6),
+                  TextButton.icon(
+                    onPressed: () => _copyDriveLink(resource.driveWebViewLink!),
+                    icon: const Icon(Icons.link),
+                    label: const Text('COPIAR ENLACE DE DRIVE'),
+                  ),
+                ],
                 if (resource.description.isNotEmpty) ...[
                   const SizedBox(height: 22),
                   const SectionLabel(

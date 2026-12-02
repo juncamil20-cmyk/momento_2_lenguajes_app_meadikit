@@ -11,7 +11,7 @@ class AppDatabase {
     final root = await getDatabasesPath();
     _database = await openDatabase(
       p.join(root, 'mediakit.db'),
-      version: 2,
+      version: 4,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''CREATE TABLE projects (
@@ -20,6 +20,9 @@ class AppDatabase {
           description TEXT NOT NULL DEFAULT '',
           projectType TEXT NOT NULL,
           coverImagePath TEXT,
+          driveFolderId TEXT,
+          driveFolderWebViewLink TEXT,
+          driveSyncedAt TEXT,
           createdAt TEXT NOT NULL,
           updatedAt TEXT NOT NULL
         )''');
@@ -35,6 +38,9 @@ class AppDatabase {
           fileSize INTEGER NOT NULL,
           imageWidth INTEGER,
           imageHeight INTEGER,
+          driveFileId TEXT,
+          driveWebViewLink TEXT,
+          driveUploadedAt TEXT,
           createdAt TEXT NOT NULL,
           updatedAt TEXT NOT NULL
         )''');
@@ -43,6 +49,26 @@ class AppDatabase {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE projects ADD COLUMN deliveryDate TEXT');
+        }
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE resources ADD COLUMN driveFileId TEXT');
+          await db.execute(
+            'ALTER TABLE resources ADD COLUMN driveWebViewLink TEXT',
+          );
+          await db.execute(
+            'ALTER TABLE resources ADD COLUMN driveUploadedAt TEXT',
+          );
+        }
+        if (oldVersion < 4) {
+          await db.execute(
+            'ALTER TABLE projects ADD COLUMN driveFolderId TEXT',
+          );
+          await db.execute(
+            'ALTER TABLE projects ADD COLUMN driveFolderWebViewLink TEXT',
+          );
+          await db.execute(
+            'ALTER TABLE projects ADD COLUMN driveSyncedAt TEXT',
+          );
         }
       },
     );

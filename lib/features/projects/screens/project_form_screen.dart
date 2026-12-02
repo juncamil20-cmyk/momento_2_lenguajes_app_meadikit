@@ -8,6 +8,7 @@ import '../../../core/widgets/media_widgets.dart';
 import '../../../data/models/media_project.dart';
 import '../../../data/repositories/media_repository.dart';
 import '../../../services/local_file_store.dart';
+import '../../../services/google_drive_service.dart';
 
 const projectTypes = [
   'Diseño Crossmedia',
@@ -40,6 +41,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   DateTime? _deliveryDate;
   PlatformFile? _newCover;
   bool _saving = false;
+  bool _syncDrive = false;
   final _files = LocalFileStore();
 
   @override
@@ -52,6 +54,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     _type = widget.project?.projectType ?? projectTypes.first;
     _cover = widget.project?.coverImagePath;
     _deliveryDate = widget.project?.deliveryDate;
+    _syncDrive = widget.project?.driveFolderId != null;
   }
 
   @override
@@ -100,6 +103,9 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
         projectType: _type,
         coverImagePath: coverPath,
         deliveryDate: _deliveryDate,
+        driveFolderId: widget.project?.driveFolderId,
+        driveFolderWebViewLink: widget.project?.driveFolderWebViewLink,
+        driveSyncedAt: widget.project?.driveSyncedAt,
         createdAt: widget.project?.createdAt ?? now,
         updatedAt: now,
       );
@@ -110,11 +116,43 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
         await MediaRepository.instance.updateProject(item);
         id = widget.project!.id!;
       }
+      _cover = coverPath;
+      _newCover = null;
       if (copiedCover != null && widget.project?.coverImagePath != null) {
         try {
           await _files.delete(widget.project!.coverImagePath!);
         } catch (_) {
           /* El registro conserva la nueva portada. */
+        }
+      }
+      if (_syncDrive) {
+        try {
+          final savedProject = await MediaRepository.instance.project(id);
+          if (savedProject == null) {
+            throw StateError('No se encontró el proyecto guardado.');
+          }
+          await GoogleDriveService.instance.syncProjectFolder(savedProject);
+        } catch (error) {
+          if (mounted) {
+            await showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                backgroundColor: AppColors.surface,
+                title: const Text('Proyecto guardado en el dispositivo'),
+                content: Text(
+                  'No se pudo crear o actualizar su carpeta en Google Drive. Puedes reintentarlo desde este formulario.\n\n$error',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('ENTENDIDO'),
+                  ),
+                ],
+              ),
+            );
+          }
+          if (mounted) setState(() => _saving = false);
+          return;
         }
       }
       if (mounted) Navigator.pop(context, id);
@@ -166,9 +204,11 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                 if (selected != null) setState(() => _deliveryDate = selected);
               },
               icon: const Icon(Icons.calendar_month),
-              label: Text(_deliveryDate == null
-                  ? 'SELECCIONAR FECHA'
-                  : '${_deliveryDate!.day.toString().padLeft(2, '0')}/${_deliveryDate!.month.toString().padLeft(2, '0')}/${_deliveryDate!.year}'),
+              label: Text(
+                _deliveryDate == null
+                    ? 'SELECCIONAR FECHA'
+                    : '${_deliveryDate!.day.toString().padLeft(2, '0')}/${_deliveryDate!.month.toString().padLeft(2, '0')}/${_deliveryDate!.year}',
+              ),
             ),
             if (_deliveryDate != null)
               TextButton(
@@ -213,6 +253,26 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                   .toList(),
               onChanged: (value) =>
                   setState(() => _type = value ?? projectTypes.first),
+            ),
+            const SizedBox(height: 22),
+            Container(
+              color: AppColors.surface,
+              child: CheckboxListTile(
+                value: _syncDrive,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _syncDrive = value ?? false),
+                activeColor: AppColors.orange,
+                title: const Text('CREAR / ACTUALIZAR CARPETA EN DRIVE'),
+                subtitle: const Text(
+                  'Después podrás elegir qué recursos subir desde el detalle del proyecto (máximo 50 MB en total).',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
+                secondary: const Icon(
+                  Icons.cloud_outlined,
+                  color: AppColors.orange,
+                ),
+              ),
             ),
             const SizedBox(height: 22),
             const SectionLabel(

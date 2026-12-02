@@ -29,21 +29,36 @@ class _DeliveryCalendarScreenState extends State<DeliveryCalendarScreen> {
 
   Future<void> _load() async {
     final projects = await MediaRepository.instance.projects();
-    if (mounted) setState(() { _projects = projects; _loading = false; });
+    if (mounted) {
+      setState(() {
+        _projects = projects;
+        _loading = false;
+      });
+    }
   }
 
   List<MediaProject> _forDay(DateTime day) => _projects.where((project) {
     final date = project.deliveryDate;
-    return date != null && date.year == day.year && date.month == day.month && date.day == day.day;
+    return date != null &&
+        date.year == day.year &&
+        date.month == day.month &&
+        date.day == day.day;
   }).toList();
 
-  List<MediaProject> get _upcoming => _projects.where((p) => p.deliveryDate != null).toList()
-    ..sort((a, b) => a.deliveryDate!.compareTo(b.deliveryDate!));
+  List<MediaProject> get _upcoming =>
+      _projects.where((p) => p.deliveryDate != null).toList()
+        ..sort((a, b) => a.deliveryDate!.compareTo(b.deliveryDate!));
 
   Future<void> _edit(MediaProject project) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectFormScreen(
-      project: project, onSectionSelected: widget.onSectionSelected,
-    )));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProjectFormScreen(
+          project: project,
+          onSectionSelected: widget.onSectionSelected,
+        ),
+      ),
+    );
     _load();
   }
 
@@ -66,6 +81,7 @@ class _DeliveryCalendarScreenState extends State<DeliveryCalendarScreen> {
                 color: AppColors.surface,
                 padding: const EdgeInsets.all(8),
                 child: TableCalendar<MediaProject>(
+                  locale: 'es_ES',
                   firstDay: DateTime.utc(2020),
                   lastDay: DateTime.utc(2040),
                   focusedDay: _focusedDay,
@@ -77,18 +93,36 @@ class _DeliveryCalendarScreenState extends State<DeliveryCalendarScreen> {
                   }),
                   onPageChanged: (focused) => _focusedDay = focused,
                   calendarStyle: const CalendarStyle(
-                    todayDecoration: BoxDecoration(color: AppColors.surfaceRaised, shape: BoxShape.circle),
-                    selectedDecoration: BoxDecoration(color: AppColors.orange, shape: BoxShape.circle),
-                    markerDecoration: BoxDecoration(color: AppColors.orange, shape: BoxShape.circle),
+                    todayDecoration: BoxDecoration(
+                      color: AppColors.surfaceRaised,
+                      shape: BoxShape.circle,
+                    ),
+                    selectedDecoration: BoxDecoration(
+                      color: AppColors.orange,
+                      shape: BoxShape.circle,
+                    ),
+                    markerDecoration: BoxDecoration(
+                      color: AppColors.orange,
+                      shape: BoxShape.circle,
+                    ),
                     weekendTextStyle: TextStyle(color: AppColors.tertiary),
                     defaultTextStyle: TextStyle(color: AppColors.cream),
                   ),
                   headerStyle: const HeaderStyle(
                     formatButtonVisible: false,
                     titleCentered: true,
-                    titleTextStyle: TextStyle(color: AppColors.cream, fontWeight: FontWeight.w700),
-                    leftChevronIcon: Icon(Icons.chevron_left, color: AppColors.orange),
-                    rightChevronIcon: Icon(Icons.chevron_right, color: AppColors.orange),
+                    titleTextStyle: TextStyle(
+                      color: AppColors.cream,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    leftChevronIcon: Icon(
+                      Icons.chevron_left,
+                      color: AppColors.orange,
+                    ),
+                    rightChevronIcon: Icon(
+                      Icons.chevron_right,
+                      color: AppColors.orange,
+                    ),
                   ),
                   daysOfWeekStyle: const DaysOfWeekStyle(
                     weekdayStyle: TextStyle(color: AppColors.muted),
@@ -97,45 +131,75 @@ class _DeliveryCalendarScreenState extends State<DeliveryCalendarScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              SectionLabel('Entregas del ${_date(_selectedDay)}', trailing: '${_forDay(_selectedDay).length} PROYECTOS'),
+              SectionLabel(
+                'Entregas del ${_date(_selectedDay)}',
+                trailing: '${_forDay(_selectedDay).length} PROYECTOS',
+              ),
               const SizedBox(height: 9),
               if (_forDay(_selectedDay).isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(20),
-                  child: Text('No hay entregas para este día. Edita un proyecto para asignarle una fecha.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+                  child: Text(
+                    'No hay entregas para este día. Edita un proyecto para asignarle una fecha.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                 )
               else
-                ..._forDay(_selectedDay).map((project) => Card(
-                  color: AppColors.surface,
-                  child: ListTile(
-                    leading: const Icon(Icons.assignment_outlined, color: AppColors.orange),
-                    title: Text(project.name),
-                    subtitle: Text(project.projectType),
-                    trailing: const Icon(Icons.edit_outlined, color: AppColors.muted),
-                    onTap: () => _edit(project),
+                ..._forDay(_selectedDay).map(
+                  (project) => Card(
+                    color: AppColors.surface,
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.assignment_outlined,
+                        color: AppColors.orange,
+                      ),
+                      title: Text(project.name),
+                      subtitle: Text(project.projectType),
+                      trailing: const Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.muted,
+                      ),
+                      onTap: () => _edit(project),
+                    ),
                   ),
-                )),
+                ),
               const SizedBox(height: 18),
               const SectionLabel('Próximas entregas'),
               const SizedBox(height: 8),
-              ..._upcoming.map((project) => Card(
-                color: AppColors.surface,
-                child: ListTile(
-                  leading: const Icon(Icons.event_outlined, color: AppColors.orange),
-                  title: Text(project.name),
-                  subtitle: Text('${_date(project.deliveryDate!)} · ${project.projectType}'),
-                  trailing: const Icon(Icons.edit_outlined, color: AppColors.muted),
-                  onTap: () => _edit(project),
+              ..._upcoming.map(
+                (project) => Card(
+                  color: AppColors.surface,
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.event_outlined,
+                      color: AppColors.orange,
+                    ),
+                    title: Text(project.name),
+                    subtitle: Text(
+                      '${_date(project.deliveryDate!)} · ${project.projectType}',
+                    ),
+                    trailing: const Icon(
+                      Icons.edit_outlined,
+                      color: AppColors.muted,
+                    ),
+                    onTap: () => _edit(project),
+                  ),
                 ),
-              )),
+              ),
               if (_upcoming.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text('Todavía no hay fechas asignadas.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+                  child: Text(
+                    'Todavía no hay fechas asignadas.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                 ),
             ],
           ),
         );
 
-  String _date(DateTime date) => '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  String _date(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 }

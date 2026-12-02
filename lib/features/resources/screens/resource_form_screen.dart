@@ -151,6 +151,9 @@ class _ResourceFormScreenState extends State<ResourceFormScreen> {
         fileSize: bytes,
         imageWidth: width,
         imageHeight: height,
+        driveFileId: previous?.driveFileId,
+        driveWebViewLink: previous?.driveWebViewLink,
+        driveUploadedAt: picked == null ? previous?.driveUploadedAt : null,
         createdAt: previous?.createdAt ?? now,
         updatedAt: now,
       );
